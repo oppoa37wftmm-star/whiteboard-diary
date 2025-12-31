@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Diary 2025</title>
+    <link rel="stylesheet" href="whiteborardtodecorate.css">
+</head>
+<script src="/socket.io/socket.io.js"></script>
+<script src="script.js"></script>
+<body>
+    <p id="title1">พิมพ์สิ่งที่อยากบันทึกของปี 2025</p>
+    <p id="title2">ตัวอย่าง "กูได้เรียนต่อที่มอบูรวะะ"</p>
+
+    <!-- ช่องพิมพ์ -->
+    <textarea id="textInput" placeholder="เขียนตรงนี้แล้วกด Enter แล้วเลือกที่วางได้เลย"></textarea>
+
+    <!-- กระดาน -->
+    <div id="board"></div>
+
+    <!-- JS ต้องอยู่ล่างสุด -->
+    <script>
+        const input = document.getElementById("textInput");
+        const board = document.getElementById("board");
+
+        let readyText = null;
+
+        // กด Enter เพื่อเตรียมวาง
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                if (!input.value) return;
+
+                readyText = input.value;
+                input.value = "";
+            }
+        });
+
+        // คลิกเพื่อวางข้อความ
+        board.addEventListener("click", (e) => {
+            if (!readyText) return;
+
+            const note = document.createElement("div");
+            note.className = "note";
+            note.textContent = readyText;
+
+            board.appendChild(note);
+
+            const noteRect = note.getBoundingClientRect();
+
+            let x = e.offsetX;
+            let y = e.offsetY;
+
+            // จำกัดไม่ให้ออกนอกกรอบ
+            if (x + noteRect.width > board.clientWidth)
+                x = board.clientWidth - noteRect.width;
+            if (y + noteRect.height > board.clientHeight)
+                y = board.clientHeight - noteRect.height;
+            if (x < 0) x = 0;
+            if (y < 0) y = 0;
+
+            note.style.left = x + "px";
+            note.style.top = y + "px";
+
+            readyText = null;
+        });
+    </script>
+</body>
+</html>
